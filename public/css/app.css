@@ -17,6 +17,7 @@ body {
 }
 
 .navbar a { color: #ffffff; text-decoration: none; margin-left: 20px; }
+.navbar .nav-user { color: #ffffff; margin-left: 20px; }
 .navbar .brand { font-weight: bold; font-size: 18px; margin-left: 0; }
 .navbar a.active { border-bottom: 2px solid #ffffff; }
 
