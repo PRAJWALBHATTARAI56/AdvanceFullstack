@@ -11,11 +11,23 @@ class CourseController extends Controller
 {
     public function index(Request $request)
     {
-        $courses = $request->user()->role === 'admin'
-            ? Course::latest()->get()
-            : $request->user()->courses()->latest()->get();
+        $courses = $this->coursesFor($request)->latest()->get();
 
         return view('course.list', ['courses' => $courses]);
+    }
+
+    public function search(Request $request)
+    {
+        $search = trim((string) $request->input('search', ''));
+
+        $courses = $this->coursesFor($request)
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where('name', 'like', '%'.$search.'%');
+            })
+            ->latest()
+            ->get();
+
+        return response()->json($courses);
     }
 
     public function create()
@@ -66,6 +78,15 @@ class CourseController extends Controller
         return redirect()
             ->route('courses.index')
             ->with('success', 'Course deleted successfully!');
+    }
+
+    private function coursesFor(Request $request)
+    {
+        $user = $request->user();
+
+        return $user->role === 'admin'
+            ? Course::query()
+            : $user->courses();
     }
 
     private function rules(): array
